@@ -60,45 +60,24 @@ function App() {
     localStorage.setItem('gym_historial_cierres', JSON.stringify(historialCierres));
   }, [historialCierres]);
 
-  // --- LÓGICA DE CIERRE DE JORNADA MEJORADA (CON HORA PICO) ---
   const realizarCierreJornada = () => {
     const hoyStr = new Date().toLocaleDateString();
     const hoyIso = new Date().toISOString().split('T')[0];
-
-    const ingresosHoy = alumnos
-      .filter(a => a.fechaInscripcion === hoyIso)
-      .reduce((total, a) => total + (Number(a.monto) || 0), 0);
-
-    const gastosHoy = gastos
-      .filter(g => g.fecha === hoyIso)
-      .reduce((total, g) => total + (Number(g.monto) || 0), 0);
-
+    const ingresosHoy = alumnos.filter(a => a.fechaInscripcion === hoyIso).reduce((total, a) => total + (Number(a.monto) || 0), 0);
+    const gastosHoy = gastos.filter(g => g.fecha === hoyIso).reduce((total, g) => total + (Number(g.monto) || 0), 0);
     const registrosHoy = asistencias.filter(as => as.fecha === hoyStr);
     
-    // Calcular Hora Pico
     let horaPicoFinal = "Sin datos";
     if (registrosHoy.length > 0) {
       const horas = registrosHoy.map(r => r.hora ? r.hora.split(':')[0] : null).filter(h => h !== null);
       if (horas.length > 0) {
-        const conteo = horas.reduce((acc, h) => {
-          acc[h] = (acc[h] || 0) + 1;
-          return acc;
-        }, {});
+        const conteo = horas.reduce((acc, h) => { acc[h] = (acc[h] || 0) + 1; return acc; }, {});
         const maxHora = Object.keys(conteo).reduce((a, b) => conteo[a] > conteo[b] ? a : b);
         horaPicoFinal = `${maxHora}:00 hs`;
       }
     }
 
-    const nuevoCierre = {
-      id: Date.now(),
-      fecha: hoyStr,
-      ingresos: ingresosHoy,
-      gastos: gastosHoy,
-      balance: ingresosHoy - gastosHoy,
-      asistencias: registrosHoy.length,
-      horaPico: horaPicoFinal // <-- Guardamos el dato calculado
-    };
-
+    const nuevoCierre = { id: Date.now(), fecha: hoyStr, ingresos: ingresosHoy, gastos: gastosHoy, balance: ingresosHoy - gastosHoy, asistencias: registrosHoy.length, horaPico: horaPicoFinal };
     setHistorialCierres([nuevoCierre, ...historialCierres]);
     alert("¡Jornada cerrada con éxito!");
   };
@@ -141,7 +120,6 @@ function App() {
     const hoyStr = ahora.toLocaleDateString();
     const horaStr = ahora.getHours() + ":" + ahora.getMinutes().toString().padStart(2, '0');
     const yaEstaPresente = asistencias.find(asist => asist.id === alumnoId && asist.fecha === hoyStr);
-
     if (yaEstaPresente) {
       setAsistencias(asistencias.filter(asist => !(asist.id === alumnoId && asist.fecha === hoyStr)));
     } else {
@@ -150,17 +128,18 @@ function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-black text-white font-sans">
+    <div className="flex flex-col md:flex-row min-h-screen bg-black text-white font-sans overflow-x-hidden">
       <Sidebar setVista={setVista} />
-      <main className="flex-1 p-8">
-        <header className="mb-10">
-          <h1 className="text-3xl font-bold capitalize tracking-tight text-zinc-100">
+
+      <main className="flex-1 p-4 md:p-8 w-full max-w-full">
+        <header className="mb-6 md:mb-10">
+          <h1 className="text-2xl md:text-3xl font-bold capitalize tracking-tight text-zinc-100">
             {vista === 'registrar' ? 'Inscribir Nuevo' : vista.replace('-', ' ')}
           </h1>
-          <div className="h-1 w-20 bg-orange-600 mt-2 rounded-full"></div>
+          <div className="h-1 w-16 md:w-20 bg-orange-600 mt-2 rounded-full"></div>
         </header>
 
-        <section className="bg-zinc-900/40 border border-zinc-800/60 rounded-3xl p-6 backdrop-blur-sm">
+        <section className="bg-zinc-900/40 border border-zinc-800/60 rounded-2xl md:rounded-3xl p-4 md:p-6 backdrop-blur-sm overflow-x-auto shadow-xl">
           {vista === 'alumnos' && <ListaAlumnos alumnos={alumnos} eliminarAlumno={eliminarAlumno} renovarCuota={renovarCuota} />}
           {vista === 'registrar' && <FormularioInscripcion agregarAlumno={agregarAlumno} />}
           {vista === 'caja' && <Caja alumnos={alumnos} gastos={gastos} agregarGasto={agregarGasto} eliminarGasto={eliminarGasto} />}
