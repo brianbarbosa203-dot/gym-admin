@@ -82,8 +82,13 @@ function App() {
     alert("¡Jornada cerrada con éxito!");
   };
 
+  // --- CORRECCIÓN AQUÍ ---
   const agregarAlumno = (nuevoAlumno) => {
-    const alumnoConId = { ...nuevoAlumno, id: Date.now(), estado: 'Activo' };
+    const alumnoConId = { 
+      ...nuevoAlumno, 
+      id: Date.now(), 
+      estado: calcularEstado(nuevoAlumno.fechaInscripcion) // Calcula el estado real al momento
+    };
     setAlumnos([...alumnos, alumnoConId]);
     setVista('alumnos');
   };
@@ -94,11 +99,18 @@ function App() {
     }
   };
 
+  // --- CORRECCIÓN AQUÍ ---
   const renovarCuota = (id, nuevoMonto, nuevoMetodo) => {
     const hoy = new Date().toISOString().split('T')[0];
     const nuevaLista = alumnos.map(alumno => {
       if (alumno.id === id) {
-        return { ...alumno, fechaInscripcion: hoy, estado: 'Activo', monto: nuevoMonto, metodo: nuevoMetodo };
+        return { 
+          ...alumno, 
+          fechaInscripcion: hoy, 
+          estado: calcularEstado(hoy), // Se pone en Activo porque 'hoy' es reciente
+          monto: nuevoMonto, 
+          metodo: nuevoMetodo 
+        };
       }
       return alumno;
     });
